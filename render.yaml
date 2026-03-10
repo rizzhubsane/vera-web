@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: vera-voc-agent
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false        # Set this manually in Render dashboard
+      - key: PRODUCT_A_ID
+        value: noise_buds_connect2
+      - key: PRODUCT_A_NAME
+        value: Noise Buds Connect 2
+      - key: PRODUCT_B_ID
+        value: noise_shots_x5pro
+      - key: PRODUCT_B_NAME
+        value: Noise Shots X5 Pro
+      - key: DB_PATH
+        value: /tmp/vera.db

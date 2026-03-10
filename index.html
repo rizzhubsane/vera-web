@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vera — VoC Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b0f;
+    --surface: #0e1318;
+    --surface2: #141b22;
+    --border: #1e2d3a;
+    --border2: #2a3f52;
+    --accent: #00c8ff;
+    --accent2: #00ff9d;
+    --text: #d4e8f5;
+    --text-dim: #5a7a8f;
+    --text-muted: #3a5468;
+    --positive: #00ff9d;
+    --negative: #ff4d6a;
+    --neutral: #f5c842;
+    --user-bg: #0d2035;
+    --vera-bg: #0e1318;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8, 11, 15, 0.95);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .logo-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,200,255,0.06);
+  }
+
+  .logo-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 6px var(--accent2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .product-tags {
+    display: flex;
+    gap: 8px;
+  }
+
+  .product-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: rgba(0,200,255,0.06);
+    border: 1px solid rgba(0,200,255,0.2);
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .prompt-chip {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    margin-bottom: 4px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .prompt-chip:hover {
+    background: rgba(0,200,255,0.05);
+    border-color: rgba(0,200,255,0.3);
+    color: var(--text);
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(30,45,58,0.5);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .stat-val {
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* CHAT AREA */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Welcome screen */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 16px;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .welcome-icon {
+    width: 64px; height: 64px;
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px;
+    color: var(--accent);
+    background: rgba(0,200,255,0.04);
+    margin-bottom: 8px;
+  }
+
+  .welcome h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .welcome p {
+    font-size: 14px;
+    color: var(--text-dim);
+    max-width: 420px;
+    line-height: 1.6;
+  }
+
+  .welcome-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 8px;
+    max-width: 520px;
+  }
+
+  .welcome-chip {
+    padding: 8px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  .welcome-chip:hover {
+    background: rgba(0,200,255,0.07);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* MESSAGE BUBBLES */
+  .message {
+    display: flex;
+    gap: 14px;
+    animation: fadeSlide 0.25s ease;
+    max-width: 820px;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user { flex-direction: row-reverse; align-self: flex-end; }
+  .message.vera { align-self: flex-start; }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .message.vera .avatar {
+    background: rgba(0,200,255,0.08);
+    border: 1px solid rgba(0,200,255,0.25);
+    color: var(--accent);
+  }
+
+  .message.user .avatar {
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.2);
+    color: var(--accent2);
+  }
+
+  .bubble {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 720px;
+  }
+
+  .message.vera .bubble {
+    background: var(--vera-bg);
+    border: 1px solid var(--border);
+    border-top-left-radius: 2px;
+    color: var(--text);
+  }
+
+  .message.user .bubble {
+    background: var(--user-bg);
+    border: 1px solid rgba(0,200,255,0.15);
+    border-top-right-radius: 2px;
+    color: var(--text);
+  }
+
+  /* Markdown-like formatting in bubbles */
+  .bubble strong { color: var(--accent); font-weight: 600; }
+  .bubble em { color: var(--accent2); font-style: normal; }
+  .bubble code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: rgba(0,200,255,0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--accent);
+  }
+
+  .bubble ul, .bubble ol {
+    padding-left: 20px;
+    margin: 8px 0;
+  }
+
+  .bubble li { margin: 5px 0; }
+
+  .bubble h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 14px 0 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 11px;
+  }
+
+  .bubble h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 12px 0 4px;
+  }
+
+  .bubble p { margin: 6px 0; }
+  .bubble p:first-child { margin-top: 0; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  /* Thinking indicator */
+  .thinking {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .thinking-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .thinking-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+
+  .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* INPUT AREA */
+  .input-area {
+    padding: 16px 40px 20px;
+    border-top: 1px solid var(--border);
+    background: rgba(8,11,15,0.9);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+
+  .input-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: rgba(0,200,255,0.4);
+    box-shadow: 0 0 0 3px rgba(0,200,255,0.05);
+  }
+
+  #userInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.5;
+    resize: none;
+    max-height: 140px;
+    min-height: 22px;
+  }
+
+  #userInput::placeholder { color: var(--text-muted); }
+
+  #sendBtn {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    color: #000;
+  }
+
+  #sendBtn:hover { background: #33d4ff; transform: scale(1.04); }
+  #sendBtn:active { transform: scale(0.97); }
+  #sendBtn:disabled { background: var(--border2); color: var(--text-muted); cursor: not-allowed; transform: none; }
+
+  .input-hint {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    text-align: center;
+  }
+
+  /* Scrollbar styles */
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">V</div>
+    <div>
+      <div class="logo-text">VERA</div>
+      <div class="logo-sub">Voice of Customer Intelligence</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="product-tags" id="productTags">
+      <span class="product-tag">Loading...</span>
+    </div>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      <span id="statusLabel">ONLINE</span>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Queries</div>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">What are the top 3 complaints about ANC?</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">Compare both products on battery life</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">What does Product B do better than Product A?</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">Give the Marketing team 3 action items</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">What are customers saying about build quality?</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">Overall sentiment breakdown for both products</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">Top praise themes for Product A</button>
+      <button class="prompt-chip" onclick="sendPrompt(this.textContent)">Any recurring defect complaints in reviews?</button>
+    </div>
+
+    <div class="sidebar-section" id="statsSection">
+      <div class="sidebar-label">Database</div>
+      <div id="statsContent">
+        <div class="stat-row"><span class="stat-label">Loading...</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Model</div>
+      <div class="stat-row">
+        <span class="stat-label">Reasoner</span>
+        <span class="stat-val">LLaMA 3.3 70B</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Provider</span>
+        <span class="stat-val">Groq</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">V</div>
+        <h1>Ask Vera anything</h1>
+        <p>I analyze real customer reviews and surface grounded insights for Product, Marketing, and Support teams. Every claim is backed by review data.</p>
+        <div class="welcome-chips">
+          <span class="welcome-chip" onclick="sendPrompt(this.textContent)">ANC performance comparison</span>
+          <span class="welcome-chip" onclick="sendPrompt(this.textContent)">Top complaints this week</span>
+          <span class="welcome-chip" onclick="sendPrompt(this.textContent)">Marketing action items</span>
+          <span class="welcome-chip" onclick="sendPrompt(this.textContent)">Build quality issues</span>
+          <span class="welcome-chip" onclick="sendPrompt(this.textContent)">Best features of Product B</span>
+          <span class="welcome-chip" onclick="sendPrompt(this.textContent)">Support team priorities</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea id="userInput" placeholder="Ask about sentiment, themes, comparisons, action items..." rows="1"></textarea>
+        <button id="sendBtn" onclick="sendMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  let history = [];
+  let welcomeRemoved = false;
+
+  // Load status
+  fetch('/api/status').then(r => r.json()).then(data => {
+    const tags = document.getElementById('productTags');
+    tags.innerHTML = data.products.map(p =>
+      `<span class="product-tag">${p.name} (${p.reviews} reviews)</span>`
+    ).join('');
+
+    const statsContent = document.getElementById('statsContent');
+    statsContent.innerHTML = data.products.map(p => `
+      <div class="stat-row">
+        <span class="stat-label">${p.name.split(' ').slice(-2).join(' ')}</span>
+        <span class="stat-val">${p.reviews} reviews</span>
+      </div>
+    `).join('');
+  }).catch(() => {
+    document.getElementById('statusLabel').textContent = 'OFFLINE';
+  });
+
+  // Auto-resize textarea
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  function sendPrompt(text) {
+    inputEl.value = text;
+    sendMessage();
+  }
+
+  function removeWelcome() {
+    if (!welcomeRemoved && welcomeScreen) {
+      welcomeScreen.remove();
+      welcomeRemoved = true;
+    }
+  }
+
+  function appendMessage(role, content) {
+    removeWelcome();
+    const msg = document.createElement('div');
+    msg.className = `message ${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'vera' ? 'V' : 'U';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (role === 'vera') {
+      bubble.innerHTML = formatMarkdown(content);
+    } else {
+      bubble.textContent = content;
+    }
+
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    messagesEl.appendChild(msg);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return bubble;
+  }
+
+  function appendThinking() {
+    removeWelcome();
+    const msg = document.createElement('div');
+    msg.className = 'message vera';
+    msg.id = 'thinkingMsg';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = 'V';
+
+    const thinking = document.createElement('div');
+    thinking.className = 'thinking';
+    thinking.innerHTML = `
+      <div class="thinking-dots">
+        <div class="thinking-dot"></div>
+        <div class="thinking-dot"></div>
+        <div class="thinking-dot"></div>
+      </div>
+      <span>Querying database...</span>
+    `;
+
+    msg.appendChild(avatar);
+    msg.appendChild(thinking);
+    messagesEl.appendChild(msg);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return msg;
+  }
+
+  function formatMarkdown(text) {
+    // Basic markdown → HTML
+    return text
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`(.+?)`/g, '<code>$1</code>')
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^## (.+)$/gm, '<h4>$1</h4>')
+      .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
+      .replace(/^\d+\. (.+)$/gm, (m, p1) => `<li>${p1}</li>`)
+      .replace(/^[-•] (.+)$/gm, (m, p1) => `<li>${p1}</li>`)
+      .replace(/(<li>[\s\S]+?<\/li>)(?=\s*<li>|$)/g, (m) => `<ul>${m}</ul>`)
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/^([^<\n].+)$/gm, (m) => m.startsWith('<') ? m : m)
+      .replace(/\n/g, '<br>')
+      .replace(/^(.+)$/, '<p>$1</p>');
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || sendBtn.disabled) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    appendMessage('user', text);
+    history.push({ role: 'user', content: text });
+
+    const thinkingEl = appendThinking();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history })
+      });
+      const data = await res.json();
+      thinkingEl.remove();
+
+      if (data.error) {
+        appendMessage('vera', `⚠ Error: ${data.error}`);
+      } else {
+        appendMessage('vera', data.response);
+        history.push({ role: 'assistant', content: data.response });
+      }
+    } catch (err) {
+      thinkingEl.remove();
+      appendMessage('vera', '⚠ Connection error. Please check the server.');
+    } finally {
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+  }
+</script>
+</body>
+</html>
